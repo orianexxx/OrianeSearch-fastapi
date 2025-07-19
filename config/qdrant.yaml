@@ -1,0 +1,56 @@
+# Qdrant Configuration for OrianeSearch
+# Vector Database Configuration
+
+# Service configuration
+service:
+  http_port: 6333
+  grpc_port: 6334
+  enable_cors: true
+  max_request_size_mb: 32
+  max_workers: 0  # Auto-detect based on CPU cores
+  
+# Storage configuration
+storage:
+  # Storage backend: 'disk' for persistent storage
+  storage_path: "/qdrant/storage"
+  snapshots_path: "/qdrant/snapshots"
+  temp_path: "/qdrant/storage/temp"
+  
+  # Performance settings
+  on_disk_payload: true
+  optimizers:
+    # Optimization interval in seconds
+    default_segment_number: 0
+    max_segment_size_kb: null
+    memmap_threshold_kb: null
+    indexing_threshold_kb: 20000
+    flush_interval_sec: 5
+    max_optimization_threads: null
+
+# Cluster configuration (for multi-node setup)
+cluster:
+  enabled: false
+  p2p:
+    port: 6335
+  consensus:
+    tick_period_ms: 100
+    
+# Logging configuration
+log_level: INFO
+
+# TLS Configuration (disabled for local development)
+tls:
+  enabled: false
+
+# Resource limits
+limits:
+  # Default collection params
+  default_segment_number: 0
+  
+# Telemetry (disable for privacy)
+telemetry_disabled: true
+
+# JWT Token authentication (disabled for local development)
+# Uncomment and configure for production use
+# jwt_rbac:
+#   enabled: false

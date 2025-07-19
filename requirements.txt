@@ -1,0 +1,53 @@
+# FastAPI and core dependencies
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# Database
+sqlalchemy==2.0.23
+alembic==1.13.1
+asyncpg==0.29.0  # For PostgreSQL async support
+psycopg2-binary==2.9.9  # For PostgreSQL sync support
+
+# Redis (optional)
+redis==5.0.1
+
+# Development tools
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0  # Coverage reporting
+pytest-mock==3.12.0  # Mock fixtures for pytest
+httpx==0.25.2  # For testing async endpoints
+black==23.11.0
+flake8==6.1.0
+isort==5.12.0
+mypy==1.7.1  # Type checking
+
+# AWS and Vector Database
+boto3==1.34.0  # AWS SDK
+botocore==1.34.0  # AWS core library
+qdrant-client==1.7.0  # Qdrant vector database client
+
+# Image processing
+Pillow==10.1.0  # Image processing for uploads
+
+# Security
+passlib[bcrypt]==1.7.4
+python-jose[cryptography]==3.3.0
+python-multipart==0.0.6  # For form data
+starlette==0.27.0  # For middleware
+slow-api==0.4.0  # For rate limiting
+
+# Other utilities
+python-dotenv==1.0.0  # For .env file support
+
+# Logging and Monitoring
+structlog==23.2.0  # Structured logging with JSON formatter
+prometheus-client==0.19.0  # Prometheus metrics
+prometheus-fastapi-instrumentator==6.1.0  # FastAPI Prometheus middleware
+
+# Background Tasks
+celery[redis]==5.3.4  # Celery with Redis broker support
+kombu==5.3.4  # Celery message transport
+billiard==4.2.0  # Celery multiprocessing

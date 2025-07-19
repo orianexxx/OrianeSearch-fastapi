@@ -1,0 +1,94 @@
+# Git
+.git/
+.gitignore
+.gitmodules
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.cache/
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+
+# FastAPI
+*.log
+logs/
+*.pid
+*.seed
+*.pid.lock
+
+# Dependencies
+node_modules/
+npm-debug.log*
+
+# IDEs and Editors  
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Documentation
+docs/_build/
+*.md
+LICENSE
+CHANGELOG*
+README*
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Development
+.env
+.env.*
+!.env.example
+
+# Testing
+tests/
+*test*
+coverage/
+.nyc_output/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+.wheel/
+
+# Backup files
+*.backup
+*.bak
+*.tmp
+*.temp
+backups/
+
+# Local configuration
+config/local/
+scripts/dev.sh
+scripts/test.sh
+scripts/format.sh
+
+# Ignore everything in root except app and extraction_sdk
+/*
+!/app/
+!/extraction_sdk/
+!/requirements.txt
