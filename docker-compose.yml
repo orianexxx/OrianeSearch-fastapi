@@ -23,10 +23,8 @@ services:
       - ./logs:/app/logs
       - ./app:/app/app:ro  # Read-only in production
     depends_on:
-      - postgres
       - redis
       - qdrant
-      - minio
     restart: unless-stopped
     networks:
       - oriane-network
@@ -47,12 +45,12 @@ services:
     ports:
       - "8001:8000"
     environment:
-      - DATABASE_URL=postgresql://postgres:password@postgres:5432/fastapi_db
       - REDIS_URL=redis://redis:6379/0
       - QDRANT_URL=http://qdrant:6333
-      - MINIO_ENDPOINT=minio:9000
-      - MINIO_ACCESS_KEY=minioadmin
-      - MINIO_SECRET_KEY=minioadmin
+      - AWS_S3_BUCKET_NAME=oriane-documents
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=us-east-1
       - DEBUG=true
     env_file:
       - .env
@@ -61,38 +59,14 @@ services:
       - ./extraction_sdk:/app/extraction_sdk
       - ./logs:/app/logs
     depends_on:
-      - postgres
       - redis
       - qdrant
-      - minio
     restart: unless-stopped
     networks:
       - oriane-network
     profiles:
       - dev
 
-  # PostgreSQL Database
-  postgres:
-    image: postgres:15-alpine
-    container_name: oriane-postgres
-    environment:
-      POSTGRES_DB: fastapi_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
-      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --lc-collate=C --lc-ctype=C"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
-    ports:
-      - "5432:5432"
-    restart: unless-stopped
-    networks:
-      - oriane-network
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d fastapi_db"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   # Redis Cache and Message Broker
   redis:
@@ -169,7 +143,6 @@ services:
     container_name: oriane-celery-worker
     command: python3 -m celery -A app.core.celery_app worker --loglevel=info --concurrency=2
     environment:
-      - DATABASE_URL=postgresql://postgres:password@postgres:5432/fastapi_db
       - REDIS_URL=redis://redis:6379/0
       - CELERY_BROKER_URL=redis://redis:6379/0
       - CELERY_RESULT_BACKEND=redis://redis:6379/0
@@ -178,7 +151,6 @@ services:
     volumes:
       - ./logs:/app/logs
     depends_on:
-      - postgres
       - redis
     restart: unless-stopped
     networks:
@@ -193,9 +165,8 @@ services:
       target: production
       dockerfile: Dockerfile
     container_name: oriane-celery-beat
-    command: python3 -m celery -A app.core.celery_app beat --loglevel=info --scheduler=django_celery_beat.schedulers:DatabaseScheduler
+    command: python3 -m celery -A app.core.celery_app beat --loglevel=info
     environment:
-      - DATABASE_URL=postgresql://postgres:password@postgres:5432/fastapi_db
       - REDIS_URL=redis://redis:6379/0
       - CELERY_BROKER_URL=redis://redis:6379/0
       - CELERY_RESULT_BACKEND=redis://redis:6379/0
@@ -204,7 +175,6 @@ services:
     volumes:
       - ./logs:/app/logs
     depends_on:
-      - postgres
       - redis
     restart: unless-stopped
     networks:
@@ -212,19 +182,6 @@ services:
     profiles:
       - worker
 
-  # Development tools
-  adminer:
-    image: adminer:latest
-    container_name: oriane-adminer
-    ports:
-      - "8080:8080"
-    depends_on:
-      - postgres
-    restart: unless-stopped
-    networks:
-      - oriane-network
-    profiles:
-      - tools
 
   # Monitoring with Prometheus (optional)
   prometheus:
@@ -249,8 +206,6 @@ services:
       - monitoring
 
 volumes:
-  postgres_data:
-    driver: local
   redis_data:
     driver: local
   qdrant_data:
