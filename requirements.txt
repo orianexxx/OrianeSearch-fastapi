@@ -51,3 +51,8 @@ prometheus-fastapi-instrumentator==6.1.0  # FastAPI Prometheus middleware
 celery[redis]==5.3.4  # Celery with Redis broker support
 kombu==5.3.4  # Celery message transport
 billiard==4.2.0  # Celery multiprocessing
+
+# Documentation
+mkdocs==1.7.0
+mkdocs-material==9.1.1
+mkdocs-markdownextradata-plugin==0.1.10

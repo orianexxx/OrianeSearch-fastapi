@@ -1,83 +1,23 @@
 # OrianeSearch FastAPI
 
-Author: Alex Colls
+**Author: Alex Colls**
 
 A production-ready FastAPI application providing AI-powered search capabilities through vector embeddings, image/video processing, and multimodal content search functionality.
 
+---
+
+## Documentation
+
+For comprehensive documentation, see the [project docs](/docs/index.md).
+
+### Key Guides
+- [Testing Guide](/docs/testing.md)
+- [Authentication & Security](/docs/authentication.md)
+- [Containerization Guide](/docs/containerization_guide.md)
+
 ## 🏗️ Project Structure
 
-```
-.
-├── app/
-│   ├── __init__.py
-│   ├── main.py                     # FastAPI app initialization with lifespan management
-│   ├── api/                        # API endpoints and routes
-│   │   ├── __init__.py
-│   │   ├── routes.py               # Main API router
-│   │   ├── endpoints/              # Basic endpoint modules
-│   │   │   ├── health.py           # Health check endpoints
-│   │   │   └── items.py            # Sample CRUD endpoints
-│   │   └── routes/                 # Feature-specific routes
-│   │       ├── auth.py             # Authentication endpoints
-│   │       ├── content.py          # Image/video upload endpoints
-│   │       ├── embeddings.py       # Vector embedding retrieval
-│   │       ├── search.py           # Multimodal search endpoints
-│   │       └── user_content.py     # User content search
-│   ├── core/                       # Core configuration and utilities
-│   │   ├── __init__.py
-│   │   ├── config.py               # Comprehensive settings management
-│   │   ├── logging.py              # Structured logging configuration
-│   │   └── celery_app.py           # Celery background task configuration
-│   ├── services/                   # Business logic services
-│   │   ├── __init__.py
-│   │   ├── embeddings_service.py   # AI embedding generation
-│   │   ├── qdrant_service.py       # Vector database operations
-│   │   ├── s3_service.py           # Object storage operations
-│   │   ├── video_processing_service.py # Video frame extraction
-│   │   ├── batch_service.py        # Batch processing operations
-│   │   └── async_helpers.py        # Async utility functions
-│   ├── models/                     # Pydantic models and schemas
-│   │   ├── __init__.py
-│   │   ├── base.py                 # Base models and responses
-│   │   ├── item.py                 # Sample item models
-│   │   └── search.py               # Search request/response models
-│   ├── middleware/                 # Custom middleware
-│   │   ├── __init__.py
-│   │   ├── security.py             # Security headers and rate limiting
-│   │   └── monitoring.py           # Prometheus metrics middleware
-│   ├── auth/                       # Authentication utilities
-│   │   ├── __init__.py
-│   │   ├── dependencies.py         # Auth dependencies
-│   │   └── jwt.py                  # JWT token handling
-│   ├── tasks/                      # Celery background tasks
-│   │   ├── __init__.py
-│   │   ├── batch.py                # Batch processing tasks
-│   │   ├── embeddings.py           # Embedding generation tasks
-│   │   ├── video.py                # Video processing tasks
-│   │   └── general.py              # General utility tasks
-│   └── db/                         # Database configuration
-│       ├── __init__.py
-│       └── database.py             # Database connection setup
-├── tests/                          # Test suite
-│   ├── __init__.py
-│   ├── conftest.py                 # Test configuration
-│   ├── fixtures/                   # Test fixtures
-│   ├── unit/                       # Unit tests
-│   └── integration/                # Integration tests
-├── scripts/                        # Development and deployment scripts
-│   ├── dev.sh                      # Development server
-│   ├── docker-dev.sh               # Docker development
-│   ├── format.sh                   # Code formatting
-│   ├── test.sh                     # Test runner
-│   ├── deploy.sh                   # Deployment script
-│   └── install_sdk.sh              # SDK installation
-├── requirements.txt                # Python dependencies
-├── .env.example                    # Environment configuration template
-├── Dockerfile                      # Container configuration
-├── docker-compose.yml              # Multi-container development setup
-├── pyproject.toml                  # Python project configuration
-└── README.md                      # This documentation
-```
+For detailed project structure, see the [Architecture Overview](/docs/architecture/overview.md).
 
 ## 🚀 Quick Start
 
@@ -89,100 +29,78 @@ A production-ready FastAPI application providing AI-powered search capabilities 
 - Qdrant vector database
 - AWS S3 access (or compatible object storage)
 
-### Option 1: Local Development
+### Local Development
 
-1. **Clone and setup:**
+To set up the development environment, follow these steps. All commands are executed via scripts for reproducibility. Environment variables are configured using `.env` files.
+
+1. **Clone and setup**
    ```bash
-   git clone <repository-url>
-   cd <project-directory>
-   python3 -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   pip install -r requirements.txt
+   ./scripts/setup.sh
    ```
 
-2. **Environment configuration:**
+2. **Environment configuration**
+   Copy and configure the environment file:
    ```bash
-   cp .env.example .env
-   # Edit .env with your configuration
+   ./scripts/setup-env.sh
    ```
 
-3. **Install Oriane SDK:**
-   ```bash
-   ./scripts/install_sdk.sh
-   ```
-
-4. **Start development server:**
+3. **Start development server**
    ```bash
    ./scripts/dev.sh
    ```
 
-5. **Access the application:**
+4. **Access the application**
    - API: http://localhost:8000
    - Interactive API docs (Swagger): http://localhost:8000/docs
-   - Alternative docs (ReDoc): http://localhost:8000/redoc
    - Health check: http://localhost:8000/health
 
-### Option 2: Docker Development
+### Docker Development
 
-1. **Start with Docker:**
+1. **Start with Docker**
    ```bash
    ./scripts/docker-dev.sh
    ```
 
-2. **Access services:**
+2. **Access services**
    - API: http://localhost:8000
    - Interactive API docs: http://localhost:8000/docs
-   - Qdrant Dashboard: http://localhost:6333/dashboard
-   - Redis Commander: http://localhost:8081
-   - PostgreSQL: localhost:5432
 
 ## 🔧 Environment Setup
 
-The application uses environment variables for configuration. Copy `.env.example` to `.env` and customize:
+The application uses environment variables for configuration. Copy `.env.example` to `.env` and customize using the script:
 
 ```bash
-cp .env.example .env
+./scripts/setup-env.sh
 ```
 
-### Core Configuration
+### Configuration in .env file
 
-| Variable | Description | Example | Required |
-|----------|-------------|---------|----------|
-| `PROJECT_NAME` | Application name | `"OrianeSearch API"` | ✅ |
-| `DEBUG` | Enable debug mode | `true` | ✅ |
-| `HOST` | Server host | `0.0.0.0` | ✅ |
-| `PORT` | Server port | `8000` | ✅ |
-| `SECRET_KEY` | JWT secret key | `your-secret-key` | ✅ |
+```env
+# Core Configuration
+PROJECT_NAME="OrianeSearch API"
+DEBUG=true
+HOST=0.0.0.0
+PORT=8000
+SECRET_KEY=your-secret-key
 
-### Database Configuration
+# Database Configuration
+DATABASE_URL=postgresql://user:pass@host:5432/db
+REDIS_URL=redis://localhost:6379/0
 
-| Variable | Description | Example | Required |
-|----------|-------------|---------|----------|
-| `DATABASE_URL` | Database connection | `postgresql://user:pass@host:5432/db` | ✅ |
-| `REDIS_URL` | Redis connection | `redis://localhost:6379/0` | ✅ |
+# Vector Database (Qdrant)
+QDRANT_URL=http://localhost:6333
+QDRANT_API_KEY=your-api-key
 
-### Vector Database (Qdrant)
+# AWS S3 Configuration
+AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG...
+AWS_REGION=us-east-1
+S3_BUCKET_NAME=oriane-content
 
-| Variable | Description | Example | Required |
-|----------|-------------|---------|----------|
-| `QDRANT_URL` | Qdrant server URL | `http://localhost:6333` | ✅ |
-| `QDRANT_API_KEY` | Qdrant API key | `your-api-key` | ❌ |
-
-### AWS S3 Configuration
-
-| Variable | Description | Example | Required |
-|----------|-------------|---------|----------|
-| `AWS_ACCESS_KEY_ID` | AWS access key | `AKIAIOSFODNN7EXAMPLE` | ✅ |
-| `AWS_SECRET_ACCESS_KEY` | AWS secret key | `wJalrXUtnFEMI/K7MDENG...` | ✅ |
-| `AWS_REGION` | AWS region | `us-east-1` | ✅ |
-| `S3_BUCKET_NAME` | S3 bucket name | `oriane-content` | ✅ |
-
-### Celery Background Tasks
-
-| Variable | Description | Example | Required |
-|----------|-------------|---------|----------|
-| `CELERY_BROKER_URL` | Celery broker | `redis://localhost:6379/0` | ✅ |
-| `CELERY_RESULT_BACKEND` | Result backend | `redis://localhost:6379/0` | ✅ |
+# Celery Background Tasks
+CELERY_BROKER_URL=redis://localhost:6379/0
+CELERY_RESULT_BACKEND=redis://localhost:6379/0
+```
 
 ## 🛠️ Development Tools
 
@@ -200,17 +118,10 @@ Runs the test suite with pytest.
 
 ### Docker Commands
 ```bash
-# Start all services
-docker-compose up -d
-
-# View logs
-docker-compose logs -f app
-
-# Access app container
-docker-compose exec app bash
-
-# Stop all services
-docker-compose down
+./scripts/docker-start.sh     # Start all services
+./scripts/docker-logs.sh      # View logs
+./scripts/docker-shell.sh     # Access app container
+./scripts/docker-stop.sh      # Stop all services
 ```
 
 ## 📊 API Documentation
@@ -408,7 +319,7 @@ The application supports both SQLite (development) and PostgreSQL (production):
 **SQLite (Default):** Automatically configured for local development.
 
 **PostgreSQL (Production):** Configure in `.env`:
-```bash
+```env
 DATABASE_URL=postgresql://username:password@host:port/database
 ```
 
@@ -465,8 +376,8 @@ docker run -p 8000:8000 fastapi-app
 ```
 
 ### Environment Variables
-Set the following for production:
-```bash
+Set the following for production in your `.env` file:
+```env
 DEBUG=false
 SECRET_KEY=your-secure-secret-key
 DATABASE_URL=your-production-database-url
