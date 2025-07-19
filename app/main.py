@@ -63,8 +63,7 @@ def setup_signal_handlers(app: FastAPI) -> None:
         # Note: In a real application, you might want to:
         # 1. Stop accepting new requests
         # 2. Wait for existing requests to complete
-        # 3. Close database connections
-        # 4. Clean up resources
+        # 3. Clean up resources
         
         logger.info("Signal handler completed")
     

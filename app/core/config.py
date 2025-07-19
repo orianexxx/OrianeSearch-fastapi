@@ -45,30 +45,6 @@ class Settings(BaseSettings):
     RATE_LIMIT_REQUESTS: int = 100
     RATE_LIMIT_WINDOW_SECONDS: int = 60
 
-    # Database
-    DATABASE_URL: Optional[str] = None
-    POSTGRES_HOST: Optional[str] = None
-    POSTGRES_PORT: int = 5432
-    POSTGRES_DB: Optional[str] = None
-    POSTGRES_USER: Optional[str] = None
-    POSTGRES_PASSWORD: Optional[str] = None
-
-    @validator("DATABASE_URL", pre=True)
-    def assemble_db_connection(cls, v: Optional[str], values: dict) -> str:
-        if isinstance(v, str):
-            return v
-
-        # Build DATABASE_URL from components if not provided directly
-        host = values.get("POSTGRES_HOST")
-        port = values.get("POSTGRES_PORT", 5432)
-        db = values.get("POSTGRES_DB")
-        user = values.get("POSTGRES_USER")
-        password = values.get("POSTGRES_PASSWORD")
-
-        if all([host, db, user, password]):
-            return f"postgresql://{user}:{password}@{host}:{port}/{db}"
-
-        return "sqlite:///./app.db"  # Default to SQLite for development
 
     # AWS
     AWS_ACCESS_KEY_ID: Optional[str] = None
