@@ -10,7 +10,8 @@ from datetime import datetime
 from typing import Optional
 from fastapi import FastAPI, Depends, Request, HTTPException
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.openapi.utils import get_openapi
 from app.models.base import ValidationErrorResponse, ErrorResponse
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -100,12 +101,13 @@ async def lifespan(app: FastAPI):
         # Start background initialization
         app.state.sdk.start_background_initialization()
         
-        # Wait for initialization to complete (with timeout)
-        ready = await app.state.sdk.wait_for_ready(timeout=300)  # 5 minutes timeout
+        # Wait for initialization to complete (with reduced timeout)
+        ready = await app.state.sdk.wait_for_ready(timeout=30)  # 30 seconds timeout
         if ready:
             logger.info("✅ AsyncOrianeExtractionSDK fully initialized and ready")
         else:
             logger.warning("⚠️ AsyncOrianeExtractionSDK initialization timeout, will continue in background")
+            # Continue without waiting - the SDK will finish loading in background
             
     except Exception as e:
         logger.error("❌ Failed to initialize AsyncOrianeExtractionSDK", error=str(e), exc_info=True)
@@ -173,7 +175,9 @@ def create_app() -> FastAPI:
         description=settings.PROJECT_DESCRIPTION,
         version=settings.VERSION,
         debug=settings.DEBUG,
-        openapi_url=f"{settings.API_V1_STR}/openapi.json" if settings.DEBUG else None,
+        openapi_url=f"{settings.API_V1_STR}/openapi.json",
+        docs_url=f"{settings.API_V1_STR}/docs",
+        redoc_url=f"{settings.API_V1_STR}/redoc",
         lifespan=lifespan,  # Adding lifespan event handler here
     )
     
@@ -199,32 +203,50 @@ def create_app() -> FastAPI:
     
     # Custom exception handlers
     def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+        error_response = ValidationErrorResponse(
+            message="Validation error",
+            validation_errors=exc.errors(),
+        )
+        # Convert datetime to string for JSON serialization
+        response_data = error_response.dict()
+        if 'timestamp' in response_data:
+            response_data['timestamp'] = response_data['timestamp'].isoformat()
+        
         return JSONResponse(
             status_code=422,
-            content=ValidationErrorResponse(
-                message="Validation error",
-                validation_errors=exc.errors(),
-            ).dict(),
+            content=response_data,
         )
 
     def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
+        error_response = ErrorResponse(
+            success=False,
+            error_code="HTTP_EXCEPTION",
+            message=str(exc.detail),
+        )
+        # Convert datetime to string for JSON serialization
+        response_data = error_response.dict()
+        if 'timestamp' in response_data:
+            response_data['timestamp'] = response_data['timestamp'].isoformat()
+        
         return JSONResponse(
             status_code=exc.status_code,
-            content=ErrorResponse(
-                success=False,
-                error_code="HTTP_EXCEPTION",
-                message=str(exc.detail),
-            ).dict(),
+            content=response_data,
         )
 
     def generic_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+        error_response = ErrorResponse(
+            success=False,
+            error_code="INTERNAL_SERVER_ERROR",
+            message="An unexpected error occurred.",
+        )
+        # Convert datetime to string for JSON serialization
+        response_data = error_response.dict()
+        if 'timestamp' in response_data:
+            response_data['timestamp'] = response_data['timestamp'].isoformat()
+        
         return JSONResponse(
             status_code=500,
-            content=ErrorResponse(
-                success=False,
-                error_code="INTERNAL_SERVER_ERROR",
-                message="An unexpected error occurred.",
-            ).dict(),
+            content=response_data,
         )
 
     # Add exception handlers
@@ -232,6 +254,35 @@ def create_app() -> FastAPI:
     app.add_exception_handler(HTTPException, http_exception_handler)
     app.add_exception_handler(Exception, generic_exception_handler)
 
+    # Custom OpenAPI schema to include API key authentication
+    def custom_openapi():
+        if app.openapi_schema:
+            return app.openapi_schema
+        openapi_schema = get_openapi(
+            title=settings.PROJECT_NAME,
+            version=settings.VERSION,
+            description=settings.PROJECT_DESCRIPTION,
+            routes=app.routes,
+        )
+        openapi_schema["components"]["securitySchemes"] = {
+            "ApiKeyAuth": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key"
+            }
+        }
+        # Apply security to all routes except health and auth endpoints
+        for path, path_item in openapi_schema["paths"].items():
+            if not path.startswith(("/health", "/ready", "/api/v1/auth")):
+                for method, operation in path_item.items():
+                    if method in ["get", "post", "put", "delete", "patch"]:
+                        operation["security"] = [{"ApiKeyAuth": []}]
+        
+        app.openapi_schema = openapi_schema
+        return app.openapi_schema
+
+    app.openapi = custom_openapi
+    
     # Include API routes
     app.include_router(api_router, prefix=settings.API_V1_STR)
     
@@ -299,6 +350,15 @@ def create_app() -> FastAPI:
         )
     
     logger.info(f"Application {settings.PROJECT_NAME} initialized successfully")
+
+    # Redirect /docs and /api/docs to /api/v1/docs
+    @app.get('/docs', include_in_schema=False)
+    async def redirect_docs():
+        return RedirectResponse(url=f"{settings.API_V1_STR}/docs", status_code=307)
+
+    @app.get('/api/docs', include_in_schema=False)
+    async def redirect_api_docs():
+        return RedirectResponse(url=f"{settings.API_V1_STR}/docs", status_code=307)
     
     return app
 

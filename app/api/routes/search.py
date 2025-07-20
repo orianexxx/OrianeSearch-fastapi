@@ -1,5 +1,6 @@
-from fastapi import APIRouter, HTTPException, UploadFile, File
+from fastapi import APIRouter, HTTPException, UploadFile, File, Depends
 from app.models.search import ImageSearchRequest, TextSearchRequest, SearchResult
+from app.auth.dependencies import require_api_key, User
 from typing import List
 import io
 from PIL import Image
@@ -27,10 +28,11 @@ def get_qdrant_service():
     """Dependency to get qdrant service."""
     return qdrant_service
 
-@search_router.post("/v1/search/image", response_model=List[SearchResult])
+@search_router.post("/image", response_model=List[SearchResult])
 async def search_by_image(
     file: UploadFile = File(..., description="The image file to search with."),
-    limit: int = 5
+    limit: int = 5,
+    current_user: User = Depends(require_api_key)
 ) -> List[SearchResult]:
     """
     Perform an image-based search in the Qdrant collection using an uploaded image.
@@ -84,8 +86,11 @@ async def search_by_image(
     return results
 
 
-@search_router.post("/v1/search/text", response_model=List[SearchResult])
-async def search_by_text(request: TextSearchRequest) -> List[SearchResult]:
+@search_router.post("/text", response_model=List[SearchResult])
+async def search_by_text(
+    request: TextSearchRequest,
+    current_user: User = Depends(require_api_key)
+) -> List[SearchResult]:
     """
     Search the **watched_frames** Qdrant collection by a text prompt.
     """

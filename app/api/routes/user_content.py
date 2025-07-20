@@ -1,5 +1,6 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
+from app.auth.dependencies import require_api_key, User
 from typing import List
 import logging
 import sys
@@ -51,8 +52,11 @@ class VideoSearchResult(BaseModel):
     total_frames: int
     frame_results: List[FrameSearchResult]
 
-@user_content_router.post("/v1/user-content/search-by-image", response_model=List[SearchResult])
-async def search_by_user_image(request: UserImageSearchRequest) -> List[SearchResult]:
+@user_content_router.post("/search-by-image", response_model=List[SearchResult])
+async def search_by_user_image(
+    request: UserImageSearchRequest,
+    current_user: User = Depends(require_api_key)
+) -> List[SearchResult]:
     """
     Search watched_frames collection for embeddings matching a user's image.
     """
@@ -76,8 +80,11 @@ async def search_by_user_image(request: UserImageSearchRequest) -> List[SearchRe
 
     return results
 
-@user_content_router.post("/v1/user-content/search-by-video", response_model=List[FrameSearchResult])
-async def search_by_user_video(request: UserVideoSearchRequest) -> List[FrameSearchResult]:
+@user_content_router.post("/search-by-video", response_model=List[FrameSearchResult])
+async def search_by_user_video(
+    request: UserVideoSearchRequest,
+    current_user: User = Depends(require_api_key)
+) -> List[FrameSearchResult]:
     """
     Search watched_frames collection for embeddings matching a user's video frames.
     """

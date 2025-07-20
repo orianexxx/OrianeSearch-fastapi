@@ -96,13 +96,6 @@ class Settings(BaseSettings):
     CELERY_WORKER_PREFETCH_MULTIPLIER: int = 1
     CELERY_WORKER_MAX_TASKS_PER_CHILD: int = 1000
     
-    # MinIO Object Storage Configuration
-    MINIO_ENDPOINT: Optional[str] = None
-    MINIO_ACCESS_KEY: Optional[str] = None
-    MINIO_SECRET_KEY: Optional[str] = None
-    MINIO_BUCKET_NAME: Optional[str] = None
-    MINIO_SECURE: bool = False
-    MINIO_REGION: Optional[str] = None
     
     # Vector Embeddings Configuration
     EMBEDDING_MODEL: str = "all-MiniLM-L6-v2"
@@ -187,7 +180,7 @@ class Settings(BaseSettings):
         return v
     
     @validator("LOG_TO_STDOUT", "LOG_TO_FILE", "ENABLE_METRICS", "METRICS_INCLUDE_IN_SCHEMA",
-               "MINIO_SECURE", "CELERY_ENABLE_UTC", "CELERY_TASK_TRACK_STARTED", 
+               "CELERY_ENABLE_UTC", "CELERY_TASK_TRACK_STARTED", 
                "SEARCH_ENABLE_RERANKING", pre=True)
     def convert_bool_fields(cls, v):
         if isinstance(v, str):

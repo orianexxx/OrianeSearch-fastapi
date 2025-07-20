@@ -1,5 +1,6 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
+from app.auth.dependencies import require_api_key, User
 from typing import List, Dict, Any
 import logging
 import sys
@@ -38,8 +39,11 @@ class EmbeddingsResponse(BaseModel):
     vector: List[float]
     payload: Dict[str, Any]
 
-@embeddings_router.post("/v1/embeddings/", response_model=EmbeddingsResponse)
-async def get_embeddings(request: GetEmbeddingsRequest) -> EmbeddingsResponse:
+@embeddings_router.post("/", response_model=EmbeddingsResponse)
+async def get_embeddings(
+    request: GetEmbeddingsRequest,
+    current_user: User = Depends(require_api_key)
+) -> EmbeddingsResponse:
     """
     Retrieve vector embeddings from a specified collection in the vector database.
 
