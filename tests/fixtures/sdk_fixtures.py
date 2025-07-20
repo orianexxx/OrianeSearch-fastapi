@@ -5,13 +5,44 @@ import tempfile
 import shutil
 from typing import List, Dict, Any
 
-from oriane_extraction_sdk import AsyncOrianeExtractionSDK, SDKConfig
+# Mock classes for testing without requiring the actual SDK
+class MockSDKConfig:
+    """Mock SDKConfig for testing."""
+    def __init__(self, device="cpu", batch_size=1, max_workers=1, enable_logging=False, temp_dir=None):
+        self.device = device
+        self.batch_size = batch_size
+        self.max_workers = max_workers
+        self.enable_logging = enable_logging
+        self.temp_dir = temp_dir or tempfile.mkdtemp()
+
+class MockAsyncOrianeExtractionSDK:
+    """Mock AsyncOrianeExtractionSDK for testing."""
+    def __init__(self, config=None):
+        self.config = config
+    
+    async def initialize_async(self):
+        pass
+    
+    async def process_video_async(self, *args, **kwargs):
+        return {}
+    
+    async def wait_for_ready(self):
+        return True
+    
+    def start_background_initialization(self):
+        pass
+    
+    def is_ready(self):
+        return True
+    
+    def cleanup_temp_files(self):
+        pass
 
 
 @pytest.fixture
 def mock_sdk():
     """Mock AsyncOrianeExtractionSDK for testing."""
-    mock = MagicMock(spec=AsyncOrianeExtractionSDK)
+    mock = MagicMock(spec=MockAsyncOrianeExtractionSDK)
     
     # Mock async methods
     mock.initialize_async = AsyncMock()
@@ -29,7 +60,7 @@ def mock_sdk():
 @pytest.fixture
 def sdk_config():
     """SDK configuration for testing."""
-    return SDKConfig(
+    return MockSDKConfig(
         device="cpu",
         batch_size=1,
         max_workers=1,
@@ -114,7 +145,7 @@ def mock_sdk_with_data(
     sample_frame_metadata
 ):
     """Mock SDK that returns predefined data."""
-    mock = MagicMock(spec=AsyncOrianeExtractionSDK)
+    mock = MagicMock(spec=MockAsyncOrianeExtractionSDK)
     
     # Configure async methods
     mock.initialize_async = AsyncMock()

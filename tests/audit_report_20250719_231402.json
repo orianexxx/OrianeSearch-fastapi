@@ -1,0 +1,1017 @@
+{
+  "audit_summary": {
+    "total_tests": 20,
+    "passed_tests": 18,
+    "failed_tests": 2,
+    "success_rate": 90.0,
+    "average_response_time_ms": 8.34,
+    "start_time": "2025-07-19T23:14:02.805070",
+    "end_time": "2025-07-19T23:14:02.986233",
+    "duration_seconds": 0.1811673641204834
+  },
+  "test_categories": {
+    "Health": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "Readiness": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "Detailed": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "Metrics": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "Login": {
+      "total": 2,
+      "passed": 1,
+      "failed": 1
+    },
+    "Protected": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "OpenAPI": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "API": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "ReDoc": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "Image": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0
+    },
+    "Video": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "Batch": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "Text": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "Get": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "Non-existent": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "Method": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "Malformed": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    "Security": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  "detailed_results": [
+    {
+      "test_name": "Health Check",
+      "endpoint": "/health",
+      "method": "GET",
+      "status_code": 200,
+      "response_time_ms": 4.767656326293945,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "status": "ok",
+        "service": "OrianeSearch Test API",
+        "version": "1.0.0",
+        "timestamp": "2025-07-19T21:14:02.817266"
+      },
+      "expected_status": 200
+    },
+    {
+      "test_name": "Readiness Check",
+      "endpoint": "/ready",
+      "method": "GET",
+      "status_code": 200,
+      "response_time_ms": 5.2623748779296875,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "ready": true,
+        "service": "OrianeSearch Test API"
+      },
+      "expected_status": 200
+    },
+    {
+      "test_name": "Detailed Health (No Auth)",
+      "endpoint": "/api/v1/health/detailed",
+      "method": "GET",
+      "status_code": 401,
+      "response_time_ms": 27.034997940063477,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "detail": "API key required"
+      },
+      "expected_status": 401
+    },
+    {
+      "test_name": "Metrics Endpoint (No Auth)",
+      "endpoint": "/api/v1/metrics",
+      "method": "GET",
+      "status_code": 401,
+      "response_time_ms": 6.022214889526367,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "detail": "API key required"
+      },
+      "expected_status": 401
+    },
+    {
+      "test_name": "Login with Demo Credentials",
+      "endpoint": "/api/v1/auth/login",
+      "method": "POST",
+      "status_code": 200,
+      "response_time_ms": 4.805803298950195,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "access_token": "test-token",
+        "token_type": "bearer"
+      },
+      "expected_status": 200
+    },
+    {
+      "test_name": "Login with Invalid Credentials",
+      "endpoint": "/api/v1/auth/login",
+      "method": "POST",
+      "status_code": 200,
+      "response_time_ms": 4.654884338378906,
+      "success": false,
+      "error_message": "Expected status 401, got 200",
+      "response_data": {
+        "access_token": "test-token",
+        "token_type": "bearer"
+      },
+      "expected_status": 401
+    },
+    {
+      "test_name": "Protected Endpoint (No Auth)",
+      "endpoint": "/api/v1/auth/me",
+      "method": "GET",
+      "status_code": 401,
+      "response_time_ms": 5.630970001220703,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "detail": "API key required"
+      },
+      "expected_status": 401
+    },
+    {
+      "test_name": "OpenAPI Schema",
+      "endpoint": "/api/v1/openapi.json",
+      "method": "GET",
+      "status_code": 200,
+      "response_time_ms": 31.895875930786133,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "openapi": "3.1.0",
+        "info": {
+          "title": "OrianeSearch Test API",
+          "description": "Simple test server for API audit",
+          "version": "1.0.0"
+        },
+        "paths": {
+          "/health": {
+            "get": {
+              "summary": "Health",
+              "description": "Health check endpoint.",
+              "operationId": "health_health_get",
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/ready": {
+            "get": {
+              "summary": "Ready",
+              "description": "Readiness check endpoint.",
+              "operationId": "ready_ready_get",
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/v1/openapi.json": {
+            "get": {
+              "summary": "Get Openapi",
+              "description": "Get OpenAPI schema.",
+              "operationId": "get_openapi_api_v1_openapi_json_get",
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/docs": {
+            "get": {
+              "summary": "Get Docs",
+              "description": "API documentation.",
+              "operationId": "get_docs_docs_get",
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/redoc": {
+            "get": {
+              "summary": "Get Redoc",
+              "description": "ReDoc documentation.",
+              "operationId": "get_redoc_redoc_get",
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/v1/auth/login": {
+            "post": {
+              "summary": "Login",
+              "description": "Login endpoint.",
+              "operationId": "login_api_v1_auth_login_post",
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/v1/auth/me": {
+            "get": {
+              "summary": "Get Current User",
+              "description": "Get current user.",
+              "operationId": "get_current_user_api_v1_auth_me_get",
+              "parameters": [
+                {
+                  "name": "api_key",
+                  "in": "query",
+                  "required": false,
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Api Key"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                },
+                "422": {
+                  "description": "Validation Error",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/HTTPValidationError"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/v1/health/detailed": {
+            "get": {
+              "summary": "Detailed Health",
+              "description": "Detailed health check.",
+              "operationId": "detailed_health_api_v1_health_detailed_get",
+              "parameters": [
+                {
+                  "name": "api_key",
+                  "in": "query",
+                  "required": false,
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Api Key"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                },
+                "422": {
+                  "description": "Validation Error",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/HTTPValidationError"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/v1/metrics": {
+            "get": {
+              "summary": "Get Metrics",
+              "description": "Get metrics.",
+              "operationId": "get_metrics_api_v1_metrics_get",
+              "parameters": [
+                {
+                  "name": "api_key",
+                  "in": "query",
+                  "required": false,
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Api Key"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                },
+                "422": {
+                  "description": "Validation Error",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/HTTPValidationError"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/v1/image/{user_id}": {
+            "post": {
+              "summary": "Upload Image",
+              "description": "Upload image.",
+              "operationId": "upload_image_api_v1_image__user_id__post",
+              "parameters": [
+                {
+                  "name": "user_id",
+                  "in": "path",
+                  "required": true,
+                  "schema": {
+                    "type": "string",
+                    "title": "User Id"
+                  }
+                },
+                {
+                  "name": "api_key",
+                  "in": "query",
+                  "required": false,
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Api Key"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                },
+                "422": {
+                  "description": "Validation Error",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/HTTPValidationError"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/v1/video/{user_id}": {
+            "post": {
+              "summary": "Upload Video",
+              "description": "Upload video.",
+              "operationId": "upload_video_api_v1_video__user_id__post",
+              "parameters": [
+                {
+                  "name": "user_id",
+                  "in": "path",
+                  "required": true,
+                  "schema": {
+                    "type": "string",
+                    "title": "User Id"
+                  }
+                },
+                {
+                  "name": "api_key",
+                  "in": "query",
+                  "required": false,
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Api Key"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                },
+                "422": {
+                  "description": "Validation Error",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/HTTPValidationError"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/v1/images/batch/{user_id}": {
+            "post": {
+              "summary": "Upload Images Batch",
+              "description": "Upload images batch.",
+              "operationId": "upload_images_batch_api_v1_images_batch__user_id__post",
+              "parameters": [
+                {
+                  "name": "user_id",
+                  "in": "path",
+                  "required": true,
+                  "schema": {
+                    "type": "string",
+                    "title": "User Id"
+                  }
+                },
+                {
+                  "name": "api_key",
+                  "in": "query",
+                  "required": false,
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Api Key"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                },
+                "422": {
+                  "description": "Validation Error",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/HTTPValidationError"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/v1/search/text": {
+            "post": {
+              "summary": "Search By Text",
+              "description": "Search by text.",
+              "operationId": "search_by_text_api_v1_search_text_post",
+              "parameters": [
+                {
+                  "name": "api_key",
+                  "in": "query",
+                  "required": false,
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Api Key"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                },
+                "422": {
+                  "description": "Validation Error",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/HTTPValidationError"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/v1/search/image": {
+            "post": {
+              "summary": "Search By Image",
+              "description": "Search by image.",
+              "operationId": "search_by_image_api_v1_search_image_post",
+              "parameters": [
+                {
+                  "name": "api_key",
+                  "in": "query",
+                  "required": false,
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Api Key"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                },
+                "422": {
+                  "description": "Validation Error",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/HTTPValidationError"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/v1/embeddings/": {
+            "post": {
+              "summary": "Get Embeddings",
+              "description": "Get embeddings.",
+              "operationId": "get_embeddings_api_v1_embeddings__post",
+              "parameters": [
+                {
+                  "name": "api_key",
+                  "in": "query",
+                  "required": false,
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Api Key"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                },
+                "422": {
+                  "description": "Validation Error",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/HTTPValidationError"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/v1/nonexistent": {
+            "get": {
+              "summary": "Nonexistent",
+              "description": "Non-existent endpoint.",
+              "operationId": "nonexistent_api_v1_nonexistent_get",
+              "responses": {
+                "200": {
+                  "description": "Successful Response",
+                  "content": {
+                    "application/json": {
+                      "schema": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "HTTPValidationError": {
+              "properties": {
+                "detail": {
+                  "items": {
+                    "$ref": "#/components/schemas/ValidationError"
+                  },
+                  "type": "array",
+                  "title": "Detail"
+                }
+              },
+              "type": "object",
+              "title": "HTTPValidationError"
+            },
+            "ValidationError": {
+              "properties": {
+                "loc": {
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      }
+                    ]
+                  },
+                  "type": "array",
+                  "title": "Location"
+                },
+                "msg": {
+                  "type": "string",
+                  "title": "Message"
+                },
+                "type": {
+                  "type": "string",
+                  "title": "Error Type"
+                }
+              },
+              "type": "object",
+              "required": [
+                "loc",
+                "msg",
+                "type"
+              ],
+              "title": "ValidationError"
+            }
+          }
+        }
+      },
+      "expected_status": 200
+    },
+    {
+      "test_name": "API Documentation",
+      "endpoint": "/docs",
+      "method": "GET",
+      "status_code": 200,
+      "response_time_ms": 5.851507186889648,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "raw_content": "\n    <!DOCTYPE html>\n    <html>\n    <head>\n    <link type=\"text/css\" rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css\">\n    <link rel=\"shortcut icon\" href=\"https://fastapi.tiangolo.com/img/favicon.png\">\n    <title>OrianeSearch Test API - Swagger UI</title>\n    </head>\n    <body>\n    <div id=\"swagger-ui\">\n    </div>\n    <script src=\"https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js\"></script>\n    <!-- `SwaggerUIBundle` is now available on the "
+      },
+      "expected_status": 200
+    },
+    {
+      "test_name": "ReDoc Documentation",
+      "endpoint": "/redoc",
+      "method": "GET",
+      "status_code": 200,
+      "response_time_ms": 5.561351776123047,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "raw_content": "\n    <!DOCTYPE html>\n    <html>\n    <head>\n    <title>OrianeSearch Test API - ReDoc</title>\n    <!-- needed for adaptive design -->\n    <meta charset=\"utf-8\"/>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    \n    <link href=\"https://fonts.googleapis.com/css?family=Montserrat:300,400,700|Roboto:300,400,700\" rel=\"stylesheet\">\n    \n    <link rel=\"shortcut icon\" href=\"https://fastapi.tiangolo.com/img/favicon.png\">\n    <!--\n    ReDoc doesn't change outer page styles\n    -"
+      },
+      "expected_status": 200
+    },
+    {
+      "test_name": "Image Upload (No Auth)",
+      "endpoint": "/api/v1/image/test-user",
+      "method": "POST",
+      "status_code": 401,
+      "response_time_ms": 7.339954376220703,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "detail": "API key required"
+      },
+      "expected_status": 401
+    },
+    {
+      "test_name": "Video Upload (No Auth)",
+      "endpoint": "/api/v1/video/test-user",
+      "method": "POST",
+      "status_code": 401,
+      "response_time_ms": 7.296562194824219,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "detail": "API key required"
+      },
+      "expected_status": 401
+    },
+    {
+      "test_name": "Batch Upload (No Auth)",
+      "endpoint": "/api/v1/images/batch/test-user",
+      "method": "POST",
+      "status_code": 401,
+      "response_time_ms": 6.759405136108398,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "detail": "API key required"
+      },
+      "expected_status": 401
+    },
+    {
+      "test_name": "Text Search (No Auth)",
+      "endpoint": "/api/v1/search/text",
+      "method": "POST",
+      "status_code": 401,
+      "response_time_ms": 7.567167282104492,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "detail": "API key required"
+      },
+      "expected_status": 401
+    },
+    {
+      "test_name": "Image Search (No Auth)",
+      "endpoint": "/api/v1/search/image",
+      "method": "POST",
+      "status_code": 401,
+      "response_time_ms": 8.278846740722656,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "detail": "API key required"
+      },
+      "expected_status": 401
+    },
+    {
+      "test_name": "Get Embeddings (No Auth)",
+      "endpoint": "/api/v1/embeddings/",
+      "method": "POST",
+      "status_code": 401,
+      "response_time_ms": 7.587432861328125,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "detail": "API key required"
+      },
+      "expected_status": 401
+    },
+    {
+      "test_name": "Non-existent Endpoint",
+      "endpoint": "/api/v1/nonexistent",
+      "method": "GET",
+      "status_code": 404,
+      "response_time_ms": 4.783868789672852,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "detail": "Not found"
+      },
+      "expected_status": 404
+    },
+    {
+      "test_name": "Method Not Allowed",
+      "endpoint": "/health",
+      "method": "POST",
+      "status_code": 405,
+      "response_time_ms": 4.272937774658203,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "detail": "Method Not Allowed"
+      },
+      "expected_status": 405
+    },
+    {
+      "test_name": "Malformed JSON Request",
+      "endpoint": "/api/v1/search/text",
+      "method": "POST",
+      "status_code": 401,
+      "response_time_ms": 5.6915283203125,
+      "success": false,
+      "error_message": "Expected status 422, got 401",
+      "response_data": {
+        "detail": "API key required"
+      },
+      "expected_status": 422
+    },
+    {
+      "test_name": "Security Headers Check",
+      "endpoint": "/health",
+      "method": "GET",
+      "status_code": 200,
+      "response_time_ms": 5.719423294067383,
+      "success": true,
+      "error_message": null,
+      "response_data": {
+        "status": "ok",
+        "service": "OrianeSearch Test API",
+        "version": "1.0.0",
+        "timestamp": "2025-07-19T21:14:02.983175"
+      },
+      "expected_status": 200
+    }
+  ],
+  "failed_tests": [
+    {
+      "test_name": "Login with Invalid Credentials",
+      "endpoint": "/api/v1/auth/login",
+      "method": "POST",
+      "status_code": 200,
+      "response_time_ms": 4.654884338378906,
+      "success": false,
+      "error_message": "Expected status 401, got 200",
+      "response_data": {
+        "access_token": "test-token",
+        "token_type": "bearer"
+      },
+      "expected_status": 401
+    },
+    {
+      "test_name": "Malformed JSON Request",
+      "endpoint": "/api/v1/search/text",
+      "method": "POST",
+      "status_code": 401,
+      "response_time_ms": 5.6915283203125,
+      "success": false,
+      "error_message": "Expected status 422, got 401",
+      "response_data": {
+        "detail": "API key required"
+      },
+      "expected_status": 422
+    }
+  ],
+  "performance_analysis": {
+    "fastest_test": "TestResult(test_name='Method Not Allowed', endpoint='/health', method='POST', status_code=405, response_time_ms=4.272937774658203, success=True, error_message=None, response_data={'detail': 'Method Not Allowed'}, expected_status=405)",
+    "slowest_test": "TestResult(test_name='OpenAPI Schema', endpoint='/api/v1/openapi.json', method='GET', status_code=200, response_time_ms=31.895875930786133, success=True, error_message=None, response_data={'openapi': '3.1.0', 'info': {'title': 'OrianeSearch Test API', 'description': 'Simple test server for API audit', 'version': '1.0.0'}, 'paths': {'/health': {'get': {'summary': 'Health', 'description': 'Health check endpoint.', 'operationId': 'health_health_get', 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}}}}, '/ready': {'get': {'summary': 'Ready', 'description': 'Readiness check endpoint.', 'operationId': 'ready_ready_get', 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}}}}, '/api/v1/openapi.json': {'get': {'summary': 'Get Openapi', 'description': 'Get OpenAPI schema.', 'operationId': 'get_openapi_api_v1_openapi_json_get', 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}}}}, '/docs': {'get': {'summary': 'Get Docs', 'description': 'API documentation.', 'operationId': 'get_docs_docs_get', 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}}}}, '/redoc': {'get': {'summary': 'Get Redoc', 'description': 'ReDoc documentation.', 'operationId': 'get_redoc_redoc_get', 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}}}}, '/api/v1/auth/login': {'post': {'summary': 'Login', 'description': 'Login endpoint.', 'operationId': 'login_api_v1_auth_login_post', 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}}}}, '/api/v1/auth/me': {'get': {'summary': 'Get Current User', 'description': 'Get current user.', 'operationId': 'get_current_user_api_v1_auth_me_get', 'parameters': [{'name': 'api_key', 'in': 'query', 'required': False, 'schema': {'anyOf': [{'type': 'string'}, {'type': 'null'}], 'title': 'Api Key'}}], 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}, '422': {'description': 'Validation Error', 'content': {'application/json': {'schema': {'$ref': '#/components/schemas/HTTPValidationError'}}}}}}}, '/api/v1/health/detailed': {'get': {'summary': 'Detailed Health', 'description': 'Detailed health check.', 'operationId': 'detailed_health_api_v1_health_detailed_get', 'parameters': [{'name': 'api_key', 'in': 'query', 'required': False, 'schema': {'anyOf': [{'type': 'string'}, {'type': 'null'}], 'title': 'Api Key'}}], 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}, '422': {'description': 'Validation Error', 'content': {'application/json': {'schema': {'$ref': '#/components/schemas/HTTPValidationError'}}}}}}}, '/api/v1/metrics': {'get': {'summary': 'Get Metrics', 'description': 'Get metrics.', 'operationId': 'get_metrics_api_v1_metrics_get', 'parameters': [{'name': 'api_key', 'in': 'query', 'required': False, 'schema': {'anyOf': [{'type': 'string'}, {'type': 'null'}], 'title': 'Api Key'}}], 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}, '422': {'description': 'Validation Error', 'content': {'application/json': {'schema': {'$ref': '#/components/schemas/HTTPValidationError'}}}}}}}, '/api/v1/image/{user_id}': {'post': {'summary': 'Upload Image', 'description': 'Upload image.', 'operationId': 'upload_image_api_v1_image__user_id__post', 'parameters': [{'name': 'user_id', 'in': 'path', 'required': True, 'schema': {'type': 'string', 'title': 'User Id'}}, {'name': 'api_key', 'in': 'query', 'required': False, 'schema': {'anyOf': [{'type': 'string'}, {'type': 'null'}], 'title': 'Api Key'}}], 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}, '422': {'description': 'Validation Error', 'content': {'application/json': {'schema': {'$ref': '#/components/schemas/HTTPValidationError'}}}}}}}, '/api/v1/video/{user_id}': {'post': {'summary': 'Upload Video', 'description': 'Upload video.', 'operationId': 'upload_video_api_v1_video__user_id__post', 'parameters': [{'name': 'user_id', 'in': 'path', 'required': True, 'schema': {'type': 'string', 'title': 'User Id'}}, {'name': 'api_key', 'in': 'query', 'required': False, 'schema': {'anyOf': [{'type': 'string'}, {'type': 'null'}], 'title': 'Api Key'}}], 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}, '422': {'description': 'Validation Error', 'content': {'application/json': {'schema': {'$ref': '#/components/schemas/HTTPValidationError'}}}}}}}, '/api/v1/images/batch/{user_id}': {'post': {'summary': 'Upload Images Batch', 'description': 'Upload images batch.', 'operationId': 'upload_images_batch_api_v1_images_batch__user_id__post', 'parameters': [{'name': 'user_id', 'in': 'path', 'required': True, 'schema': {'type': 'string', 'title': 'User Id'}}, {'name': 'api_key', 'in': 'query', 'required': False, 'schema': {'anyOf': [{'type': 'string'}, {'type': 'null'}], 'title': 'Api Key'}}], 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}, '422': {'description': 'Validation Error', 'content': {'application/json': {'schema': {'$ref': '#/components/schemas/HTTPValidationError'}}}}}}}, '/api/v1/search/text': {'post': {'summary': 'Search By Text', 'description': 'Search by text.', 'operationId': 'search_by_text_api_v1_search_text_post', 'parameters': [{'name': 'api_key', 'in': 'query', 'required': False, 'schema': {'anyOf': [{'type': 'string'}, {'type': 'null'}], 'title': 'Api Key'}}], 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}, '422': {'description': 'Validation Error', 'content': {'application/json': {'schema': {'$ref': '#/components/schemas/HTTPValidationError'}}}}}}}, '/api/v1/search/image': {'post': {'summary': 'Search By Image', 'description': 'Search by image.', 'operationId': 'search_by_image_api_v1_search_image_post', 'parameters': [{'name': 'api_key', 'in': 'query', 'required': False, 'schema': {'anyOf': [{'type': 'string'}, {'type': 'null'}], 'title': 'Api Key'}}], 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}, '422': {'description': 'Validation Error', 'content': {'application/json': {'schema': {'$ref': '#/components/schemas/HTTPValidationError'}}}}}}}, '/api/v1/embeddings/': {'post': {'summary': 'Get Embeddings', 'description': 'Get embeddings.', 'operationId': 'get_embeddings_api_v1_embeddings__post', 'parameters': [{'name': 'api_key', 'in': 'query', 'required': False, 'schema': {'anyOf': [{'type': 'string'}, {'type': 'null'}], 'title': 'Api Key'}}], 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}, '422': {'description': 'Validation Error', 'content': {'application/json': {'schema': {'$ref': '#/components/schemas/HTTPValidationError'}}}}}}}, '/api/v1/nonexistent': {'get': {'summary': 'Nonexistent', 'description': 'Non-existent endpoint.', 'operationId': 'nonexistent_api_v1_nonexistent_get', 'responses': {'200': {'description': 'Successful Response', 'content': {'application/json': {'schema': {}}}}}}}}, 'components': {'schemas': {'HTTPValidationError': {'properties': {'detail': {'items': {'$ref': '#/components/schemas/ValidationError'}, 'type': 'array', 'title': 'Detail'}}, 'type': 'object', 'title': 'HTTPValidationError'}, 'ValidationError': {'properties': {'loc': {'items': {'anyOf': [{'type': 'string'}, {'type': 'integer'}]}, 'type': 'array', 'title': 'Location'}, 'msg': {'type': 'string', 'title': 'Message'}, 'type': {'type': 'string', 'title': 'Error Type'}}, 'type': 'object', 'required': ['loc', 'msg', 'type'], 'title': 'ValidationError'}}}}, expected_status=200)",
+    "tests_over_1000ms": []
+  }
+}
