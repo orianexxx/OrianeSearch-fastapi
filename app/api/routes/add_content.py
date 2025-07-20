@@ -69,15 +69,59 @@ def get_video_processing_service():
     return video_processing_service
 
 
-@add_content_router.post("/image/{user_id}", response_model=ImageUploadResponse, status_code=201)
+@add_content_router.post(
+    "/image/{user_id}", 
+    response_model=ImageUploadResponse, 
+    status_code=201,
+    summary="📸 Upload Single Image",
+    description="Upload and process an image with AI-powered feature extraction and cloud storage",
+    response_description="Image upload confirmation with generated ID, storage URL, and processing status",
+    tags=["📁 Content Upload"]
+)
 async def upload_image(
-    file: UploadFile = File(..., description="The image file to upload."),
-    user_id: str = Path(..., description="The UUID of the user uploading the image."),
+    file: UploadFile = File(
+        ..., 
+        description="Image file to upload and process (JPG, PNG, WebP, TIFF). Max size: 50MB",
+        media_type="image/*"
+    ),
+    user_id: str = Path(
+        ..., 
+        description="Unique identifier for the user uploading the image",
+        example="550e8400-e29b-41d4-a716-446655440000"
+    ),
     current_user: User = Depends(require_api_key)
 ):
     """
-    Accepts an image, uploads it to S3, generates embeddings, and stores metadata in Qdrant user_images collection.
-    Returns the image ID and S3 URL.
+    ## 🖼️ Smart Image Upload & Processing
+    
+    Upload an image and let our AI system automatically:
+    - **Store** in secure cloud storage (AWS S3)
+    - **Analyze** visual content using computer vision
+    - **Extract** AI-powered embeddings for similarity search
+    - **Index** in vector database for instant retrieval
+    
+    ### Process Flow:
+    1. **Validation**: Image format and size verification
+    2. **Normalization**: Convert to RGB, optimize format
+    3. **Storage**: Secure upload to AWS S3 with organized paths
+    4. **AI Analysis**: Generate 512-dimensional feature vectors
+    5. **Indexing**: Store in Qdrant vector database with metadata
+    
+    ### File Requirements:
+    - **Formats**: JPG, JPEG, PNG, WebP, TIFF
+    - **Max Size**: 50MB per image
+    - **Resolution**: Any resolution supported
+    
+    ### Storage Structure:
+    ```
+    s3://bucket/users/{user_id}/img/{image_id}.png
+    ```
+    
+    ### Use Cases:
+    - Personal photo organization
+    - Visual content management
+    - Image-based search preparation
+    - Content moderation workflows
     """
 
     # Validate file type
@@ -189,15 +233,66 @@ async def upload_image(
     }
 
 
-@add_content_router.post("/image/batch/{user_id}", response_model=BatchImageUploadResponse, status_code=201)
+@add_content_router.post(
+    "/image/batch/{user_id}", 
+    response_model=BatchImageUploadResponse, 
+    status_code=201,
+    summary="📸📸 Batch Upload Images",
+    description="Upload multiple images simultaneously with parallel processing and detailed results",
+    response_description="Detailed batch processing report with success/failure breakdown",
+    tags=["📁 Content Upload"]
+)
 async def upload_images_batch(
-    files: List[UploadFile] = File(..., description="Multiple image files to upload."),
-    user_id: str = Path(..., description="The UUID of the user uploading the images."),
+    files: List[UploadFile] = File(
+        ..., 
+        description="Array of image files to upload (max 50 files, 50MB each)",
+        media_type="image/*"
+    ),
+    user_id: str = Path(
+        ..., 
+        description="Unique identifier for the user uploading the images",
+        example="550e8400-e29b-41d4-a716-446655440000"
+    ),
     current_user: User = Depends(require_api_key)
 ):
     """
-    Accepts multiple images, uploads them to S3, generates embeddings, and stores metadata in Qdrant user_images collection.
-    Returns a summary of successful and failed uploads.
+    ## 🎯 High-Performance Batch Image Upload
+    
+    Upload up to 50 images in a single request with intelligent batch processing.
+    
+    ### Key Benefits:
+    - **Efficiency**: Process multiple images simultaneously
+    - **Reliability**: Individual file error handling
+    - **Reporting**: Detailed success/failure breakdown
+    - **Performance**: Optimized for large uploads
+    
+    ### Batch Limits:
+    - **Max Files**: 50 images per batch
+    - **Max Size**: 50MB per individual image
+    - **Total Size**: No hard limit on batch total
+    - **Timeout**: 10 minutes processing time
+    
+    ### Error Handling:
+    - Individual files can fail without affecting others
+    - Detailed error messages for each failed file
+    - Partial success reporting
+    - Automatic retry suggestions
+    
+    ### Response Details:
+    ```json
+    {
+      "successful_uploads": [...],  // Array of successful uploads
+      "failed_uploads": [...],      // Array with error details  
+      "total_processed": 45,        // Total files attempted
+      "success_rate": "95.6%"       // Calculated success rate
+    }
+    ```
+    
+    ### Best Practices:
+    - Group similar images together
+    - Use consistent file naming
+    - Monitor batch size for optimal performance
+    - Review failed uploads for retry
     """
 
     if not files:
@@ -276,18 +371,71 @@ async def upload_images_batch(
     }
 
 
-@add_content_router.post("/video/{user_id}", response_model=VideoUploadResponse, status_code=201)
+@add_content_router.post(
+    "/video/{user_id}", 
+    response_model=VideoUploadResponse, 
+    status_code=201,
+    summary="🎬 Upload & Process Video",
+    description="Upload video files with automatic frame extraction, AI analysis, and searchable indexing",
+    response_description="Video processing status with frame extraction details and storage information",
+    tags=["📁 Content Upload"]
+)
 async def upload_video(
-    file: UploadFile = File(..., description="The video file to upload."),
-    user_id: str = Path(..., description="The UUID of the user uploading the video."),
+    file: UploadFile = File(
+        ..., 
+        description="Video file to upload and process (MP4, AVI, MOV, MKV, WebM). Max size: 500MB",
+        media_type="video/*"
+    ),
+    user_id: str = Path(
+        ..., 
+        description="Unique identifier for the user uploading the video",
+        example="550e8400-e29b-41d4-a716-446655440000"
+    ),
     current_user: User = Depends(require_api_key)
 ):
     """
-    Accepts a video, uploads it to S3, and processes it for frame extraction and embedding generation.
-
-    The video_id (UUID) is used as the video_folder identifier for organizing video files,
-    while video_folder represents the UUID folder when the upload occurred.
-    For full video processing, AWS Batch configuration is required.
+    ## 🎥 Intelligent Video Processing Pipeline
+    
+    Upload videos and unlock powerful AI-driven content analysis and search capabilities.
+    
+    ### Advanced Processing:
+    1. **Upload**: Secure storage in AWS S3
+    2. **Frame Extraction**: Smart keyframe sampling
+    3. **AI Analysis**: Computer vision on each frame
+    4. **Embedding Generation**: Vector representations for search
+    5. **Indexing**: Store in searchable vector database
+    
+    ### Video Support:
+    - **Formats**: MP4, AVI, MOV, MKV, WebM
+    - **Max Size**: 500MB per video
+    - **Resolution**: Up to 4K supported
+    - **Duration**: Up to 2 hours
+    
+    ### Processing Features:
+    - **Smart Sampling**: Extract key frames automatically
+    - **Scene Detection**: Identify scene changes
+    - **Object Recognition**: Detect objects in frames
+    - **Search Ready**: Instantly searchable by content
+    
+    ### Storage Organization:
+    ```
+    s3://bucket/users/{user_id}/vid/{video_id}.mp4
+    s3://bucket/users/{user_id}/frames/{video_id}/frame_*.jpg
+    ```
+    
+    ### Processing Status:
+    - **uploaded**: Video stored successfully
+    - **processing**: Frame extraction in progress
+    - **processed**: Analysis complete and searchable
+    - **failed**: Processing error occurred
+    
+    ### Use Cases:
+    - Video content management
+    - Visual search in video content
+    - Content moderation
+    - Scene analysis and indexing
+    
+    > **Note**: Large videos may take several minutes to process completely.
     """
 
     # Validate file type

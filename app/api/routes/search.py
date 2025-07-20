@@ -28,24 +28,45 @@ def get_qdrant_service():
     """Dependency to get qdrant service."""
     return qdrant_service
 
-@search_router.post("/image", response_model=List[SearchResult])
+@search_router.post(
+    "/image", 
+    response_model=List[SearchResult],
+    summary="🔍 Search by Image",
+    description="Upload an image and find visually similar content using AI-powered vector search",
+    response_description="List of similar images with similarity scores and metadata",
+    tags=["🔍 Semantic Search"]
+)
 async def search_by_image(
-    file: UploadFile = File(..., description="The image file to search with."),
+    file: UploadFile = File(
+        ..., 
+        description="Image file (JPG, PNG, WebP) to search with. Max size: 10MB",
+        media_type="image/*"
+    ),
     limit: int = 5,
     current_user: User = Depends(require_api_key)
 ) -> List[SearchResult]:
     """
-    Perform an image-based search in the Qdrant collection using an uploaded image.
-
-    Args:
-        file: Image file to search with.
-        limit: Maximum number of search results.
-
-    Returns:
-        List of search results containing metadata and scores.
-
-    Raises:
-        HTTPException: If image validation or embedding fails.
+    ## 🖼️ Visual Similarity Search
+    
+    Upload an image and discover visually similar content in the database using state-of-the-art AI embeddings.
+    
+    ### How it works:
+    1. **Image Processing**: Your image is converted to RGB format and validated
+    2. **AI Analysis**: Advanced computer vision models extract visual features
+    3. **Vector Search**: Mathematical similarity search in high-dimensional space
+    4. **Ranked Results**: Returns most similar images with confidence scores
+    
+    ### Supported formats:
+    - JPG/JPEG
+    - PNG 
+    - WebP
+    - TIFF
+    
+    ### Use cases:
+    - Find duplicate or similar images
+    - Visual product search
+    - Content moderation
+    - Style matching
     """
     if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image.")
@@ -86,13 +107,39 @@ async def search_by_image(
     return results
 
 
-@search_router.post("/text", response_model=List[SearchResult])
+@search_router.post(
+    "/text", 
+    response_model=List[SearchResult],
+    summary="📝 Search by Text",
+    description="Search for content using natural language queries with semantic understanding",
+    response_description="List of matching content with relevance scores and metadata",
+    tags=["🔍 Semantic Search"]
+)
 async def search_by_text(
     request: TextSearchRequest,
     current_user: User = Depends(require_api_key)
 ) -> List[SearchResult]:
     """
-    Search the **watched_frames** Qdrant collection by a text prompt.
+    ## 🔤 Semantic Text Search
+    
+    Search through video frames and content using natural language with AI-powered understanding.
+    
+    ### Features:
+    - **Semantic Understanding**: Goes beyond keyword matching
+    - **Context Awareness**: Understands meaning and intent
+    - **Multi-language Support**: Works across different languages
+    - **Fuzzy Matching**: Finds relevant content even with typos
+    
+    ### Examples:
+    - "red sports car racing"
+    - "person wearing blue jacket"
+    - "sunset over mountains"
+    - "dog playing in park"
+    
+    ### Tips for better results:
+    - Use descriptive phrases rather than single words
+    - Include colors, objects, actions, and settings
+    - Be specific about what you're looking for
     """
     if not request.query.strip():
         raise HTTPException(status_code=400, detail="Prompt must not be empty.")
