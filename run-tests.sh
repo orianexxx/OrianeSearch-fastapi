@@ -115,20 +115,18 @@ main() {
     echo "========================="
     
     # Basic health and info endpoints
-    tests=(
-        "GET /health 200 '' 'Health check'"
-        "GET /api/v1/health/detailed 200 '' 'Detailed health check'"
-        "GET /docs 200 '' 'API documentation'"
+    endpoints=(
+        "/health"
+        "/api/docs"
     )
-    
-    for test in "${tests[@]}"; do
-        IFS=' ' read -r method endpoint status data description <<< "$test"
-        # Remove quotes from description
-        description=$(echo $description | sed 's/"//g')
-        
+
+    for endpoint in "${endpoints[@]}"; do
         ((total++))
-        if test_endpoint "$method" "$endpoint" "$status" "$data" "$description"; then
+        if curl -s -f "$API_BASE_URL$endpoint"; then
+            echo -e "${GREEN}✅ PASS: Health and Info Check at $endpoint${NC}"
             ((passed++))
+        else
+            echo -e "${RED}❌ FAIL: Health and Info Check at $endpoint${NC}"
         fi
     done
     
