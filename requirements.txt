@@ -6,7 +6,7 @@ pydantic-settings==2.1.0
 
 
 # Redis (optional)
-redis==5.0.1
+redis==4.6.0
 
 # Development tools
 pytest==7.4.3
@@ -32,7 +32,7 @@ passlib[bcrypt]==1.7.4
 python-jose[cryptography]==3.3.0
 python-multipart==0.0.6  # For form data
 starlette==0.27.0  # For middleware
-slow-api==0.4.0  # For rate limiting
+slowapi==0.1.9  # For rate limiting
 
 # Other utilities
 python-dotenv==1.0.0  # For .env file support
@@ -48,6 +48,6 @@ kombu==5.3.4  # Celery message transport
 billiard==4.2.0  # Celery multiprocessing
 
 # Documentation
-mkdocs==1.7.0
+mkdocs==1.6.1
 mkdocs-material==9.1.1
-mkdocs-markdownextradata-plugin==0.1.10
+mkdocs-markdownextradata-plugin==0.2.6

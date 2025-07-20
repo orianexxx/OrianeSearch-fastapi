@@ -23,15 +23,13 @@ class Settings(BaseSettings):
     DEBUG: bool = False
 
     # CORS
-    BACKEND_CORS_ORIGINS: List[str] = []
-
-    @validator("BACKEND_CORS_ORIGINS", pre=True)
-    def assemble_cors_origins(cls, v):
-        if isinstance(v, str):
-            return [i.strip() for i in v.split(",")] if v else []
-        elif isinstance(v, list):
-            return v
-        return []
+    BACKEND_CORS_ORIGINS_STR: str = Field(default="", env="BACKEND_CORS_ORIGINS")
+    
+    @property
+    def BACKEND_CORS_ORIGINS(self) -> List[str]:
+        if not self.BACKEND_CORS_ORIGINS_STR:
+            return []
+        return [i.strip() for i in self.BACKEND_CORS_ORIGINS_STR.split(",")]
 
     # Security
     SECRET_KEY: str = "your-secret-key-here-change-in-production"
@@ -82,7 +80,14 @@ class Settings(BaseSettings):
     CELERY_RESULT_BACKEND: Optional[str] = None
     CELERY_TASK_SERIALIZER: str = "json"
     CELERY_RESULT_SERIALIZER: str = "json"
-    CELERY_ACCEPT_CONTENT: List[str] = ["json"]
+    CELERY_ACCEPT_CONTENT_STR: str = Field(default="json", env="CELERY_ACCEPT_CONTENT")
+    
+    @property
+    def CELERY_ACCEPT_CONTENT(self) -> List[str]:
+        if not self.CELERY_ACCEPT_CONTENT_STR:
+            return ["json"]
+        return [i.strip() for i in self.CELERY_ACCEPT_CONTENT_STR.split(",")]
+    
     CELERY_TIMEZONE: str = "UTC"
     CELERY_ENABLE_UTC: bool = True
     CELERY_TASK_TRACK_STARTED: bool = True
@@ -90,6 +95,24 @@ class Settings(BaseSettings):
     CELERY_TASK_SOFT_TIME_LIMIT: int = 3300  # 55 minutes
     CELERY_WORKER_PREFETCH_MULTIPLIER: int = 1
     CELERY_WORKER_MAX_TASKS_PER_CHILD: int = 1000
+    
+    # MinIO Object Storage Configuration
+    MINIO_ENDPOINT: Optional[str] = None
+    MINIO_ACCESS_KEY: Optional[str] = None
+    MINIO_SECRET_KEY: Optional[str] = None
+    MINIO_BUCKET_NAME: Optional[str] = None
+    MINIO_SECURE: bool = False
+    MINIO_REGION: Optional[str] = None
+    
+    # Vector Embeddings Configuration
+    EMBEDDING_MODEL: str = "all-MiniLM-L6-v2"
+    EMBEDDING_DIMENSION: int = 384
+    EMBEDDING_BATCH_SIZE: int = 32
+    
+    # Search Configuration
+    SEARCH_TOP_K: int = 10
+    SEARCH_SCORE_THRESHOLD: float = 0.7
+    SEARCH_ENABLE_RERANKING: bool = True
 
     @validator("REDIS_URL", pre=True)
     def assemble_redis_connection(cls, v: Optional[str], values: dict) -> Optional[str]:
@@ -138,6 +161,44 @@ class Settings(BaseSettings):
         
         # Use the same as broker URL for simplicity
         return values.get("CELERY_BROKER_URL")
+    
+    # Type conversion validators for when env_parse_values=False
+    @validator("PORT", pre=True)
+    def convert_port(cls, v):
+        if isinstance(v, str):
+            return int(v)
+        return v
+    
+    @validator("DEBUG", pre=True)
+    def convert_debug(cls, v):
+        if isinstance(v, str):
+            return v.lower() in ('true', '1', 'yes', 'on')
+        return v
+    
+    @validator("ACCESS_TOKEN_EXPIRE_MINUTES", "REFRESH_TOKEN_EXPIRE_MINUTES", 
+               "RATE_LIMIT_REQUESTS", "RATE_LIMIT_WINDOW_SECONDS", "REDIS_PORT", "REDIS_DB",
+               "LOG_MAX_SIZE_MB", "LOG_BACKUP_COUNT", "CELERY_TASK_TIME_LIMIT", 
+               "CELERY_TASK_SOFT_TIME_LIMIT", "CELERY_WORKER_PREFETCH_MULTIPLIER",
+               "CELERY_WORKER_MAX_TASKS_PER_CHILD", "EMBEDDING_DIMENSION", "EMBEDDING_BATCH_SIZE",
+               "SEARCH_TOP_K", pre=True)
+    def convert_int_fields(cls, v):
+        if isinstance(v, str):
+            return int(v)
+        return v
+    
+    @validator("LOG_TO_STDOUT", "LOG_TO_FILE", "ENABLE_METRICS", "METRICS_INCLUDE_IN_SCHEMA",
+               "MINIO_SECURE", "CELERY_ENABLE_UTC", "CELERY_TASK_TRACK_STARTED", 
+               "SEARCH_ENABLE_RERANKING", pre=True)
+    def convert_bool_fields(cls, v):
+        if isinstance(v, str):
+            return v.lower() in ('true', '1', 'yes', 'on')
+        return v
+    
+    @validator("SEARCH_SCORE_THRESHOLD", pre=True)
+    def convert_float_fields(cls, v):
+        if isinstance(v, str):
+            return float(v)
+        return v
 
     # Environment
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
@@ -145,8 +206,10 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         case_sensitive=True,
-        # Don't try to parse List fields as JSON
+        # Disable JSON parsing to prevent parsing errors
+        env_parse_values=False,
         env_parse_none_str='',
+        extra='ignore',  # Ignore extra fields instead of forbidding them
     )
 
 

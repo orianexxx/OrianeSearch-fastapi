@@ -15,7 +15,7 @@ from .video_processing_service import VideoProcessingService, VideoProcessingSer
 from .qdrant_service import QdrantService, QdrantServiceError, ConnectionError as QdrantConnectionError, CollectionNotFoundError, PointNotFoundError, InvalidVectorError, RetryExhaustedError, get_qdrant_service
 from .s3_service import S3Service, S3ServiceError, UploadError, URLGenerationError, ConfigurationError as S3ConfigurationError, get_s3_service
 from .batch_service import BatchService, BatchServiceError, BatchOperationError, ConcurrencyLimitError, get_batch_service
-from .item_service import ItemService
+# from .item_service import ItemService  # TODO: Create this service
 
 __all__ = [
     # Embeddings Service
@@ -56,6 +56,6 @@ __all__ = [
     "ConcurrencyLimitError",
     "get_batch_service",
     
-    # Item Service (existing)
-    "ItemService",
+    # Item Service (TODO: implement)
+    # "ItemService",
 ]

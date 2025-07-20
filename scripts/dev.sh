@@ -182,6 +182,14 @@ start_local_dev() {
     pip install --upgrade pip
     pip install -r requirements.txt
     
+    # Install extraction SDK dependencies if they exist
+    if [ -f "extraction_sdk/requirements.txt" ]; then
+        print_status "Installing extraction SDK dependencies..."
+        pip install -r extraction_sdk/requirements.txt
+        print_status "Installing extraction SDK in editable mode..."
+        pip install -e extraction_sdk/
+    fi
+    
     # Start supporting services with Docker (recommended)
     print_status "Starting supporting services with Docker..."
     if command -v docker-compose &> /dev/null; then

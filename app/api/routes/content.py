@@ -13,11 +13,15 @@ context_services_path = Path(__file__).parents[3] / ".context" / "src"
 if context_services_path.exists():
     sys.path.insert(0, str(context_services_path))
 
-try:
-    from services import embeddings_service, qdrant_service, upload_to_s3_service, video_processing_service
-except ImportError:
-    # Fallback imports
-    from ...services import embeddings_service, qdrant_service, upload_to_s3_service, video_processing_service
+# Import services from the services module
+from ...services import (
+    EmbeddingsService, 
+    QdrantService, 
+    S3Service, 
+    VideoProcessingService,
+    get_qdrant_service,
+    get_s3_service
+)
 
 try:
     from config.env_config import settings
@@ -28,18 +32,22 @@ except ImportError:
 logger = logging.getLogger(__name__)
 content_router = APIRouter()
 
+# Service instances  
+embeddings_service = EmbeddingsService()
+video_processing_service = VideoProcessingService()
+
 # Dependency functions
 def get_embeddings_service():
     """Dependency to get embeddings service."""
     return embeddings_service
 
-def get_qdrant_service():
+def get_qdrant_service_dep():
     """Dependency to get qdrant service."""
-    return qdrant_service
+    return get_qdrant_service()
 
-def get_s3_service():
+def get_s3_service_dep():
     """Dependency to get S3 upload service."""
-    return upload_to_s3_service
+    return get_s3_service()
 
 def get_video_processing_service():
     """Dependency to get video processing service."""
@@ -117,8 +125,9 @@ async def upload_image(
     try:
         # Upload image to S3
         logger.info(f"Uploading image to S3: {s3_object_key}")
-        upload_to_s3_service.upload_file_to_s3(
-            file_bytes=image_bytes, object_name=s3_object_key, bucket_name=settings.s3_app_bucket
+        s3_service = get_s3_service()
+        await s3_service.upload_file(
+            file_data=image_bytes, key=s3_object_key, bucket=settings.AWS_S3_BUCKET_NAME or "default-bucket"
         )
 
         # Generate S3 URL
