@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Enhanced oriane-devops-cli with IAM operations
 - Automated EKS deployment permissions setup
 
-## [2.0.0] - 2025-07-21
+## [1.1.0] - 2025-07-21
 
 ### BREAKING CHANGES
 - Complete removal of JWT authentication system
