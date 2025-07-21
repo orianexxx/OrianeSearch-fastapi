@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, File, Path, UploadFile
 from pydantic import BaseModel
+from app.dependencies.auth import require_api_key, User
 from typing import List, Dict, Any
 import logging, datetime, uuid, io
 from PIL import Image
@@ -76,7 +77,8 @@ class VideoUploadResponse(BaseModel):
 @content_router.post("/v1/image/{user_id}", response_model=ImageUploadResponse, status_code=201)
 async def upload_image(
     file: UploadFile = File(..., description="The image file to upload."),
-    user_id: str = Path(..., description="The UUID of the user uploading the image.")
+    user_id: str = Path(..., description="The UUID of the user uploading the image."),
+    current_user: User = Depends(require_api_key)
 ):
     """
     Uploads and processes an image file, generating embeddings and storing metadata.
@@ -180,7 +182,8 @@ async def upload_image(
 @content_router.post("/v1/images/batch/{user_id}", response_model=BatchImageUploadResponse, status_code=201)
 async def upload_images_batch(
     files: List[UploadFile] = File(..., description="Multiple image files to upload."),
-    user_id: str = Path(..., description="The UUID of the user uploading the images.")
+    user_id: str = Path(..., description="The UUID of the user uploading the images."),
+    current_user: User = Depends(require_api_key)
 ):
     """
     Processes and uploads multiple images in batch.
@@ -283,7 +286,8 @@ async def upload_images_batch(
 @content_router.post("/v1/video/{user_id}", response_model=VideoUploadResponse, status_code=201)
 async def upload_video(
     file: UploadFile = File(..., description="The video file to upload."),
-    user_id: str = Path(..., description="The UUID of the user uploading the video.")
+    user_id: str = Path(..., description="The UUID of the user uploading the video."),
+    current_user: User = Depends(require_api_key)
 ):
     """
     Accepts a video, uploads it to S3, and processes it for frame extraction and embedding generation.

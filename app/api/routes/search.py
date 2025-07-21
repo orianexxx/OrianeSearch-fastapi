@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, UploadFile, File, Depends
 from app.models.search import ImageSearchRequest, TextSearchRequest, SearchResult
-from app.auth.dependencies import require_api_key, User
+from app.dependencies.auth import require_api_key, User
 from typing import List
 import io
 from PIL import Image

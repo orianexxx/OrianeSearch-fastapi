@@ -271,9 +271,9 @@ def create_app() -> FastAPI:
                 "name": "X-API-Key"
             }
         }
-        # Apply security to all routes except health and auth endpoints
+        # Apply security to all routes except health endpoints
         for path, path_item in openapi_schema["paths"].items():
-            if not path.startswith(("/health", "/ready", "/api/v1/auth")):
+            if not path.startswith(("/health", "/ready")):
                 for method, operation in path_item.items():
                     if method in ["get", "post", "put", "delete", "patch"]:
                         operation["security"] = [{"ApiKeyAuth": []}]
@@ -287,9 +287,33 @@ def create_app() -> FastAPI:
     app.include_router(api_router, prefix=settings.API_V1_STR)
     
     # Enhanced health check endpoint
-    @app.get("/health")
+    @app.get(
+        "/health",
+        summary="🏥 Basic System Health Check",
+        description="""Comprehensive health status check for the OrianeSearch API system.
+        
+        Returns the current operational status of the application including:
+        - Application version and environment information
+        - System uptime and timestamp
+        - Core dependency status (SDK, Celery)
+        - Service health indicators
+        
+        **Status Values:**
+        - `healthy`: All systems operational
+        - `shutting_down`: Graceful shutdown in progress
+        - `degraded`: Some services unavailable but core functionality working
+        
+        **Use Cases:**
+        - Load balancer health checks
+        - Monitoring system integration
+        - Service discovery validation
+        - Deployment verification
+        """,
+        response_description="Detailed health status information with component diagnostics",
+        tags=["🏥 System Health"]
+    )
     async def health_check(request: Request):
-        """Comprehensive health check endpoint."""
+        """Comprehensive health check endpoint for system monitoring."""
         logger = get_logger(__name__)
         
         # Basic application info
@@ -330,9 +354,31 @@ def create_app() -> FastAPI:
         return health_status
     
     # Readiness probe endpoint (for Kubernetes)
-    @app.get("/ready")
+    @app.get(
+        "/ready",
+        summary="🔄 API Readiness Check",
+        description="""Kubernetes readiness probe for OrianeSearch API.
+        
+        Verifies system readiness by assessing critical dependencies and shutdown state.
+        
+        **Readiness Criteria:**
+        - SDK is initialized
+        - Not in shutdown state
+        
+        **Use Cases:**
+        - Kubernetes readiness checks
+        - Auto-scaling readiness verification
+        - Deployment readiness assessment
+        
+        **Response Codes:**
+        - `200`: Ready
+        - `503`: Not ready (maintenance/shutdown or dependency issue)
+        """,
+        response_description="Readiness status with explanation if not ready",
+        tags=["🏥 System Health"]
+    )
     async def readiness_check(request: Request):
-        """Readiness probe endpoint."""
+        """Readiness probe for deployment monitoring."""
         ready = True
         
         # Check if shutting down

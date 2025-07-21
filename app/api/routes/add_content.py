@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, UploadFile, File, Path, Depends
 from pydantic import BaseModel
-from app.auth.dependencies import require_api_key, User
+from app.dependencies.auth import require_api_key, User
 from typing import List
 import datetime
 import io
@@ -76,7 +76,7 @@ def get_video_processing_service():
     summary="📸 Upload Single Image",
     description="Upload and process an image with AI-powered feature extraction and cloud storage",
     response_description="Image upload confirmation with generated ID, storage URL, and processing status",
-    tags=["📁 Content Upload"]
+    tags=["📤 Content Upload"]
 )
 async def upload_image(
     file: UploadFile = File(
@@ -240,7 +240,7 @@ async def upload_image(
     summary="📸📸 Batch Upload Images",
     description="Upload multiple images simultaneously with parallel processing and detailed results",
     response_description="Detailed batch processing report with success/failure breakdown",
-    tags=["📁 Content Upload"]
+    tags=["📤 Content Upload"]
 )
 async def upload_images_batch(
     files: List[UploadFile] = File(
@@ -378,7 +378,7 @@ async def upload_images_batch(
     summary="🎬 Upload & Process Video",
     description="Upload video files with automatic frame extraction, AI analysis, and searchable indexing",
     response_description="Video processing status with frame extraction details and storage information",
-    tags=["📁 Content Upload"]
+    tags=["📤 Content Upload"]
 )
 async def upload_video(
     file: UploadFile = File(

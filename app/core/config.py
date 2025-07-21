@@ -12,8 +12,8 @@ class Settings(BaseSettings):
     """Application settings."""
 
     # Project metadata
-    PROJECT_NAME: str = "FastAPI Application"
-    PROJECT_DESCRIPTION: str = "A modern FastAPI application"
+    PROJECT_NAME: str = "OrianeSearch FastAPI"
+    PROJECT_DESCRIPTION: str = "OrianeSearch API is a cutting-edge FastAPI application offering AI-driven search capabilities using vector embeddings. It supports advanced image and video processing, semantic search, and content management with seamless cloud integration and asynchronous processing."
     VERSION: str = "1.0.0"
 
     # API configuration
@@ -27,16 +27,16 @@ class Settings(BaseSettings):
     
     @property
     def BACKEND_CORS_ORIGINS(self) -> List[str]:
-        if not self.BACKEND_CORS_ORIGINS_STR:
+        # First try the field value
+        cors_str = self.BACKEND_CORS_ORIGINS_STR
+        # If empty, try to read directly from environment
+        if not cors_str:
+            cors_str = os.getenv("BACKEND_CORS_ORIGINS", "")
+        
+        if not cors_str:
             return []
-        return [i.strip() for i in self.BACKEND_CORS_ORIGINS_STR.split(",")]
+        return [i.strip() for i in cors_str.split(",")]
 
-    # Security
-    SECRET_KEY: str = "your-secret-key-here-change-in-production"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
-    REFRESH_TOKEN_EXPIRE_MINUTES: int = 10080  # 7 days
-    ALGORITHM: str = "HS256"
-    
     # API Key Authentication
     API_KEY: Optional[str] = None
     
@@ -168,8 +168,7 @@ class Settings(BaseSettings):
             return v.lower() in ('true', '1', 'yes', 'on')
         return v
     
-    @validator("ACCESS_TOKEN_EXPIRE_MINUTES", "REFRESH_TOKEN_EXPIRE_MINUTES", 
-               "RATE_LIMIT_REQUESTS", "RATE_LIMIT_WINDOW_SECONDS", "REDIS_PORT", "REDIS_DB",
+    @validator("RATE_LIMIT_REQUESTS", "RATE_LIMIT_WINDOW_SECONDS", "REDIS_PORT", "REDIS_DB",
                "LOG_MAX_SIZE_MB", "LOG_BACKUP_COUNT", "CELERY_TASK_TIME_LIMIT", 
                "CELERY_TASK_SOFT_TIME_LIMIT", "CELERY_WORKER_PREFETCH_MULTIPLIER",
                "CELERY_WORKER_MAX_TASKS_PER_CHILD", "EMBEDDING_DIMENSION", "EMBEDDING_BATCH_SIZE",
@@ -199,14 +198,25 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         case_sensitive=True,
-        # Disable JSON parsing to prevent parsing errors
-        env_parse_values=False,
+        env_parse_values=True,  # Enable parsing to read env vars
         env_parse_none_str='',
         extra='ignore',  # Ignore extra fields instead of forbidding them
+        env_file_encoding='utf-8'
     )
 
 
 @lru_cache()
 def get_settings() -> Settings:
     """Get cached settings instance."""
+    # Ensure .env file is loaded
+    import os
+    from pathlib import Path
+    from dotenv import load_dotenv
+    
+    # Find .env file in project root
+    current_dir = Path(__file__).parent.parent.parent
+    env_file = current_dir / ".env"
+    if env_file.exists():
+        load_dotenv(env_file, override=False)
+    
     return Settings()

@@ -7,7 +7,7 @@ from app.core.config import get_settings
 router = APIRouter()
 
 
-@router.get("/")
+@router.get("/", tags=["🏥 Health & Monitoring"])
 async def health_check():
     """Basic health check endpoint."""
     settings = get_settings()
@@ -18,7 +18,7 @@ async def health_check():
     }
 
 
-@router.get("/detailed")
+@router.get("/detailed", tags=["🏥 Health & Monitoring"])
 async def detailed_health_check():
     """Detailed health check endpoint."""
     settings = get_settings()

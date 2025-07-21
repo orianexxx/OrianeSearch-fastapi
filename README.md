@@ -147,26 +147,36 @@ The API provides interactive documentation through Swagger UI and ReDoc:
 - `POST /api/v1/auth/refresh` - Refresh access token
 - `POST /api/v1/auth/logout` - User logout
 
-#### Content Upload
-- `POST /api/v1/image/{user_id}` - Upload single image
-- `POST /api/v1/images/batch/{user_id}` - Upload multiple images
-- `POST /api/v1/video/{user_id}` - Upload and process video
+### API Endpoints (Priority Order)
 
-#### Search Operations
-- `POST /api/v1/search/image` - Search by uploaded image
-- `POST /api/v1/search/text` - Search by text query
-- `POST /api/v1/search/user/{user_id}/image` - Search user's images
-- `POST /api/v1/search/user/{user_id}/video` - Search user's videos
+#### 🔍 Semantic Search (Priority 1)
+Core AI-powered search functionality with multimodal capabilities:
+- `POST /api/v1/search/image` - **🔍 Search by Image** - Upload an image and find visually similar content using AI-powered vector search
+- `POST /api/v1/search/text` - **📝 Search by Text** - Search for content using natural language queries with semantic understanding
 
-#### Vector Embeddings
-- `POST /api/v1/embeddings/` - Retrieve embeddings by ID
+#### 📤 Content Upload (Priority 2) 
+Smart content management with AI processing and cloud storage:
+- `POST /api/v1/add/image/{user_id}` - **📸 Upload Single Image** - Upload and process an image with AI-powered feature extraction and cloud storage
+- `POST /api/v1/add/image/batch/{user_id}` - **📸📸 Batch Upload Images** - Upload multiple images simultaneously with parallel processing and detailed results
+- `POST /api/v1/add/video/{user_id}` - **🎬 Upload & Process Video** - Upload video files with automatic frame extraction, AI analysis, and searchable indexing
+
+#### 🔍 Content Search (Priority 3)
+User-specific content discovery and management:
+- `POST /api/v1/user/search-by-image` - Search user's uploaded content by image similarity
+- `POST /api/v1/user/search-by-video` - Search user's video content by frame analysis
+
+#### 🧠 Embeddings (Priority 4)
+Direct access to AI embedding generation and retrieval:
+- `POST /api/v1/embeddings/` - Retrieve vector embeddings from specified collection
+- `POST /api/v1/embeddings/text` - Generate vector embeddings from text using AI-powered text encoding
+- `POST /api/v1/embeddings/image` - Generate vector embeddings from images using AI-powered image encoding
 
 ### API Usage Examples
 
 #### 1. Upload an Image
 
 ```bash
-curl -X POST "http://localhost:8000/api/v1/image/user123" \
+curl -X POST "http://localhost:8000/api/v1/add/image/user123" \
   -H "Content-Type: multipart/form-data" \
   -F "file=@/path/to/image.jpg"
 ```
@@ -235,7 +245,7 @@ curl -X POST "http://localhost:8000/api/v1/search/text" \
 #### 4. Upload Video for Processing
 
 ```bash
-curl -X POST "http://localhost:8000/api/v1/video/user123" \
+curl -X POST "http://localhost:8000/api/v1/add/video/user123" \
   -H "Content-Type: multipart/form-data" \
   -F "file=@/path/to/video.mp4"
 ```
