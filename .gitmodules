@@ -1,3 +1,0 @@
-[submodule "extraction_sdk"]
-	path = extraction_sdk
-	url = git@github.com:Orianexyz/OrianeExtractionSDK-python.git
