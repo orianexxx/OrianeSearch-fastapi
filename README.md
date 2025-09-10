@@ -1,6 +1,6 @@
 # OrianeSearch FastAPI
 
-**Author: Alex Colls**
+# ⛔🚫✋🏻 DEPRECATED
 
 A production-ready FastAPI application providing AI-powered search capabilities through vector embeddings, image/video processing, and multimodal content search functionality.
 
@@ -11,6 +11,7 @@ A production-ready FastAPI application providing AI-powered search capabilities 
 For comprehensive documentation, see the [project docs](/docs/index.md).
 
 ### Key Guides
+
 - [Testing Guide](/docs/testing.md)
 - [Authentication & Security](/docs/authentication.md)
 - [Containerization Guide](/docs/containerization_guide.md)
@@ -34,17 +35,20 @@ For detailed project structure, see the [Architecture Overview](/docs/architectu
 To set up the development environment, follow these steps. All commands are executed via scripts for reproducibility. Environment variables are configured using `.env` files.
 
 1. **Clone and setup**
+
    ```bash
    ./scripts/setup.sh
    ```
 
 2. **Environment configuration**
    Copy and configure the environment file:
+
    ```bash
    ./scripts/setup-env.sh
    ```
 
 3. **Start development server**
+
    ```bash
    ./scripts/dev.sh
    ```
@@ -57,6 +61,7 @@ To set up the development environment, follow these steps. All commands are exec
 ### Docker Development
 
 1. **Start with Docker**
+
    ```bash
    ./scripts/docker-dev.sh
    ```
@@ -105,18 +110,23 @@ CELERY_RESULT_BACKEND=redis://localhost:6379/0
 ## 🛠️ Development Tools
 
 ### Code Formatting
+
 ```bash
 ./scripts/format.sh
 ```
+
 Runs `isort`, `black`, and `flake8` for code formatting and linting.
 
 ### Testing
+
 ```bash
 ./scripts/test.sh
 ```
+
 Runs the test suite with pytest.
 
 ### Docker Commands
+
 ```bash
 ./scripts/docker-start.sh     # Start all services
 ./scripts/docker-logs.sh      # View logs
@@ -137,28 +147,33 @@ The API provides interactive documentation through Swagger UI and ReDoc:
 ### API Endpoints Overview
 
 #### Health & Monitoring
+
 - `GET /health` - Basic health check
 - `GET /ready` - Readiness probe for Kubernetes
 - `GET /api/v1/health/detailed` - Detailed health information
 - `GET /api/v1/metrics` - Prometheus metrics
 
 #### Authentication
+
 - `POST /api/v1/auth/login` - User login
 - `POST /api/v1/auth/refresh` - Refresh access token
 - `POST /api/v1/auth/logout` - User logout
 
 #### Content Upload
+
 - `POST /api/v1/image/{user_id}` - Upload single image
 - `POST /api/v1/images/batch/{user_id}` - Upload multiple images
 - `POST /api/v1/video/{user_id}` - Upload and process video
 
 #### Search Operations
+
 - `POST /api/v1/search/image` - Search by uploaded image
 - `POST /api/v1/search/text` - Search by text query
 - `POST /api/v1/search/user/{user_id}/image` - Search user's images
 - `POST /api/v1/search/user/{user_id}/video` - Search user's videos
 
 #### Vector Embeddings
+
 - `POST /api/v1/embeddings/` - Retrieve embeddings by ID
 
 ### API Usage Examples
@@ -172,6 +187,7 @@ curl -X POST "http://localhost:8000/api/v1/image/user123" \
 ```
 
 **Response:**
+
 ```json
 {
   "message": "Image uploaded and processed successfully.",
@@ -190,6 +206,7 @@ curl -X POST "http://localhost:8000/api/v1/search/image?limit=5" \
 ```
 
 **Response:**
+
 ```json
 [
   {
@@ -217,6 +234,7 @@ curl -X POST "http://localhost:8000/api/v1/search/text" \
 ```
 
 **Response:**
+
 ```json
 [
   {
@@ -241,6 +259,7 @@ curl -X POST "http://localhost:8000/api/v1/video/user123" \
 ```
 
 **Response:**
+
 ```json
 {
   "message": "Video uploaded and processed successfully. Extracted 150 frames, uploaded 150 to S3, stored 150 embeddings in Qdrant.",
@@ -267,6 +286,7 @@ curl -X POST "http://localhost:8000/api/v1/embeddings/" \
 ```
 
 **Response:**
+
 ```json
 {
   "embedding_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -299,6 +319,7 @@ All endpoints return consistent error responses:
 ### Rate Limiting
 
 API endpoints are rate-limited:
+
 - Default: 100 requests per minute per IP
 - Configurable via `RATE_LIMIT_REQUESTS` and `RATE_LIMIT_WINDOW_SECONDS`
 
@@ -314,16 +335,19 @@ curl -H "Authorization: Bearer YOUR_JWT_TOKEN" \
 ## 🗄️ Database & Storage
 
 ### Relational Database
+
 The application supports both SQLite (development) and PostgreSQL (production):
 
 **SQLite (Default):** Automatically configured for local development.
 
 **PostgreSQL (Production):** Configure in `.env`:
+
 ```env
 DATABASE_URL=postgresql://username:password@host:port/database
 ```
 
 ### Vector Database (Qdrant)
+
 Used for storing and searching vector embeddings:
 
 - **Collections**: `user_images`, `user_videos`, `watched_frames`
@@ -331,6 +355,7 @@ Used for storing and searching vector embeddings:
 - **Distance Metric**: Cosine similarity
 
 ### Object Storage (AWS S3)
+
 Stores uploaded images, videos, and extracted frames:
 
 - **Structure**: `users/{user_id}/img/` and `users/{user_id}/vid/`
@@ -338,6 +363,7 @@ Stores uploaded images, videos, and extracted frames:
 - **Access**: Pre-signed URLs for secure access
 
 ### Background Task Queue (Celery + Redis)
+
 Handles asynchronous processing:
 
 - **Video processing**: Frame extraction and embedding generation
@@ -347,6 +373,7 @@ Handles asynchronous processing:
 ## 📦 Dependencies
 
 Core dependencies:
+
 - **FastAPI**: Modern, fast web framework
 - **Uvicorn**: ASGI server
 - **Pydantic**: Data validation using Python type annotations
@@ -354,6 +381,7 @@ Core dependencies:
 - **Alembic**: Database migrations
 
 Development dependencies:
+
 - **pytest**: Testing framework
 - **black**: Code formatter
 - **isort**: Import sorter
@@ -370,13 +398,16 @@ Development dependencies:
 ## 📈 Production Deployment
 
 ### Docker Production Build
+
 ```bash
 docker build -t fastapi-app .
 docker run -p 8000:8000 fastapi-app
 ```
 
 ### Environment Variables
+
 Set the following for production in your `.env` file:
+
 ```env
 DEBUG=false
 SECRET_KEY=your-secure-secret-key
@@ -390,6 +421,7 @@ We welcome contributions! Please follow these guidelines:
 ### Development Workflow
 
 1. **Fork the repository**
+
    ```bash
    git fork <repository-url>
    git clone <your-fork-url>
@@ -397,11 +429,13 @@ We welcome contributions! Please follow these guidelines:
    ```
 
 2. **Create a feature branch**
+
    ```bash
    git checkout -b feature/your-feature-name
    ```
 
 3. **Set up development environment**
+
    ```bash
    python3 -m venv venv
    source venv/bin/activate
@@ -411,18 +445,21 @@ We welcome contributions! Please follow these guidelines:
    ```
 
 4. **Make your changes**
+
    - Follow PEP 8 style guidelines
    - Add docstrings to new functions and classes
    - Include type hints where appropriate
    - Write tests for new functionality
 
 5. **Run quality checks**
+
    ```bash
    ./scripts/format.sh    # Format code with black and isort
    ./scripts/test.sh      # Run test suite
    ```
 
 6. **Commit and push**
+
    ```bash
    git add .
    git commit -m "feat: add your feature description"
@@ -459,6 +496,7 @@ We welcome contributions! Please follow these guidelines:
 ### Commit Message Format
 
 Use conventional commits:
+
 - `feat:` for new features
 - `fix:` for bug fixes
 - `docs:` for documentation changes
